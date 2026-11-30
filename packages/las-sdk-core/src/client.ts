@@ -628,12 +628,11 @@ export class Client {
 
   /**
    * Restore a published version of a function into its draft, calls the POST /functions/:id/restores endpoint.
-   * The draft becomes as exact a copy of the version as possible. With `dryRun`, nothing is written and no restore
-   * is stored: the response shows what the restore would change.
+   * The draft gets the version's settings, with every reference unqualified.
    * @param functionId Id of the function's draft, unqualified
    * @param options Object with the version to restore, `sourceId`: `<id>:3`, an alias (`<id>:@prod`) or
-   * `<id>:$latest`, and `dryRun`
-   * @returns Restore response from REST API, with what it changed
+   * `<id>:$latest`
+   * @returns Restore response from REST API
    */
   async createFunctionRestore(functionId: string, options: CreateFunctionRestoreOptions): Promise<Restore> {
     return this.makePostRequest<Restore>(`/functions/${pathId(functionId)}/restores`, options);
@@ -988,12 +987,11 @@ export class Client {
 
   /**
    * Restore a published version of a model into its draft, calls the POST /models/:id/restores endpoint.
-   * The draft becomes as exact a copy of the version as possible. With `dryRun`, nothing is written and no restore
-   * is stored: the response shows what the restore would change.
+   * The draft gets the version's settings, with every reference unqualified.
    * @param modelId Id of the model's draft, unqualified
    * @param options Object with the version to restore, `sourceId`: `<id>:3`, an alias (`<id>:@prod`) or
-   * `<id>:$latest`, and `dryRun`
-   * @returns Restore response from REST API, with what it changed
+   * `<id>:$latest`
+   * @returns Restore response from REST API
    */
   async createModelRestore(modelId: string, options: CreateModelRestoreOptions): Promise<Restore> {
     return this.makePostRequest<Restore>(`/models/${pathId(modelId)}/restores`, options);
@@ -1402,17 +1400,15 @@ export class Client {
   }
 
   /**
-   * Restore a published version of an agent into its draft, calls the POST /agents/:id/restores endpoint. The
-   * draft becomes as exact a copy of the version as possible: steps that aren't in the version are deleted (or, if the
-   * agent doesn't own them, only taken out of it: `changes.removed`), steps deleted since are brought back, and every
-   * step's settings are replaced by the version's. A step's Function that
-   * something outside the restore also uses isn't restored in place: the step is pointed at the Function's version
-   * instead (`changes.sharedFunctions`). With `dryRun`, nothing is written and no restore is stored: the response
-   * shows what the restore would change.
+   * Restore a published version of an agent into its draft, calls the POST /agents/:id/restores endpoint. Steps
+   * that aren't in the version are deleted (or, if the agent doesn't own them, only taken out of it), steps deleted
+   * since are brought back, and every step and the agent's own Functions get the version's settings, with every
+   * reference unqualified. A Function no agent owns stays as it is. A restore that fails part-way is finished by
+   * restoring again; until one succeeds, the agent can't be published.
    * @param agentId Id of the agent's draft, unqualified
    * @param options Object with the version to restore, `sourceId`: `<id>:3`, an alias (`<id>:@prod`) or
-   * `<id>:$latest`, and `dryRun`
-   * @returns Restore response from REST API, with what it changed
+   * `<id>:$latest`
+   * @returns Restore response from REST API
    */
   async createAgentRestore(agentId: string, options: CreateAgentRestoreOptions): Promise<Restore> {
     return this.makePostRequest<Restore>(`/agents/${pathId(agentId)}/restores`, options);

@@ -67,11 +67,11 @@ describe('Versions and aliases', () => {
       expect(del).toHaveBeenCalledWith(`/${path}/${id}/aliases/prod`, undefined);
     });
 
-    test('create$Restore sends the version and dryRun with POST /:id/restores', async () => {
+    test('create$Restore sends the version with POST /:id/restores', async () => {
       const post = jest.spyOn(client, 'makePostRequest').mockResolvedValue({});
 
-      await call('create$Restore', { sourceId: `${id}:@prod`, dryRun: true });
-      expect(post).toHaveBeenCalledWith(`/${path}/${id}/restores`, { sourceId: `${id}:@prod`, dryRun: true });
+      await call('create$Restore', { sourceId: `${id}:@prod` });
+      expect(post).toHaveBeenCalledWith(`/${path}/${id}/restores`, { sourceId: `${id}:@prod` });
     });
 
     test('list$Restores requests GET /:id/restores', async () => {
@@ -125,9 +125,7 @@ describe('Versions and aliases', () => {
 });
 
 describe('Restores', () => {
-  const changes = { updated: [], undeleted: [], deleted: [], removed: [], sharedFunctions: [] };
-
-  test('createAgentRestore sends the version without dryRun when not given', async () => {
+  test('createAgentRestore sends the version', async () => {
     const post = jest.spyOn(axios, 'post').mockResolvedValue({ data: {} });
 
     await client.createAgentRestore('cradl:agent:abc', { sourceId: 'cradl:agent:abc:3' });
@@ -146,16 +144,8 @@ describe('Restores', () => {
       resourceId: 'cradl:agent:abc',
       sourceId: 'cradl:agent:abc:@prod',
       resolvedSourceId: 'cradl:agent:abc:3',
-      dryRun: false,
       status: 'succeeded',
       error: null,
-      changes: {
-        updated: ['cradl:action:a'],
-        undeleted: [],
-        deleted: [],
-        removed: [],
-        sharedFunctions: [{ functionId: 'cradl:function:f', usedBy: ['cradl:action:a'] }],
-      },
       createdBy: 'cradl:user:u',
       createdTime,
       updatedTime,
@@ -166,32 +156,11 @@ describe('Restores', () => {
     expect(restores[0]).toEqual({ ...restore, createdTime: new Date(createdTime), updatedTime: new Date(updatedTime) });
   });
 
-  test('a dry run has no ID, status or timestamps', async () => {
-    const dryRun = {
-      restoreId: null,
-      resourceId: 'cradl:model:abc',
-      sourceId: 'cradl:model:abc:$latest',
-      resolvedSourceId: 'cradl:model:abc:2',
-      dryRun: true,
-      status: null,
-      error: null,
-      changes,
-      createdBy: null,
-      createdTime: null,
-      updatedTime: null,
-    };
-    jest.spyOn(axios, 'post').mockResolvedValue({ data: dryRun });
-
-    await expect(
-      client.createModelRestore('cradl:model:abc', { sourceId: 'cradl:model:abc:$latest', dryRun: true }),
-    ).resolves.toEqual(dryRun);
-  });
-
   test('createFunctionRestore takes a version to restore', async () => {
     jest.spyOn(client, 'makePostRequest').mockResolvedValue({});
 
     // @ts-expect-error sourceId is required
-    await client.createFunctionRestore('cradl:function:abc', { dryRun: true });
+    await client.createFunctionRestore('cradl:function:abc', {});
   });
 });
 
