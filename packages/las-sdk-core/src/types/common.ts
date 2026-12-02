@@ -85,3 +85,35 @@ export type SetAliasOptions = RequestConfig & {
   /* The version the alias points to */
   resourceVersion: number;
 };
+
+export const RestoreStatusValues = ['failed', 'running', 'succeeded'] as const;
+export type RestoreStatus = (typeof RestoreStatusValues)[number];
+
+/* A restore of a published version of an agent, a model or a function into its draft. Restores can't be changed */
+export type Restore = {
+  restoreId: string;
+  /* The restored draft */
+  resourceId: string;
+  /* The version as requested: `<id>:3`, `<id>:@prod` or `<id>:$latest` */
+  sourceId: string;
+  /* The version sourceId resolved to: `<id>:3` */
+  resolvedSourceId: string;
+  /* A failed one is finished by restoring again; until a restore succeeds, the resource can't be published */
+  status: RestoreStatus;
+  /* Why it failed */
+  error?: string | null;
+  createdBy: string | null;
+  createdTime: Date;
+  updatedTime: Date | null;
+};
+
+/* Restores, newest first */
+export type RestoreList = {
+  restores: Restore[];
+  nextToken?: string | null;
+};
+
+export type CreateRestoreOptions = RequestConfig & {
+  /* The version to restore: `<id>:3`, an alias (`<id>:@prod`) or `<id>:$latest` */
+  sourceId: string;
+};

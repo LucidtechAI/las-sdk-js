@@ -19,6 +19,10 @@
 - Add aliases: `setAgentAlias`, `setModelAlias` and `setFunctionAlias` (`PUT .../aliases/:alias`) create an alias or
   move it to a version, and `get*Alias`, `list*Aliases` and `delete*Alias`. `setAgentAlias` also takes an
   `environmentId`: `null` clears it, leaving it out keeps the alias's
+- Add restores: `createAgentRestore`, `createModelRestore` and `createFunctionRestore` (`POST .../restores`) restore a
+  version (`sourceId`: `<id>:3`, `<id>:@prod` or `<id>:$latest`) into the draft, with every reference unqualified.
+  `list*Restores` and `get*Restore` list and get them. A `Restore` has the version it resolved to and its `status`:
+  one that failed is finished by restoring again, and the resource can't be published until a restore succeeds
 - `getAgent`, `getModel`, `getFunction`, `createAgentRun` and `getAgentGraph` take qualified IDs: `<id>:3`,
   `<id>:@prod` or `<id>:$latest`
 - IDs are encoded in request paths, so an ID naming its organization (`cradl:organization:cradl/cradl:function:...`)
