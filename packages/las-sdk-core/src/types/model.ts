@@ -9,6 +9,7 @@ import {
   RequestConfig,
   SetAliasOptions,
 } from './common';
+import type { SplitConfig } from './prediction';
 
 export type EnumValue = { value: string; description: string };
 
@@ -96,6 +97,8 @@ export type Model = {
   name?: string | null;
   postprocessConfig: PostprocessConfig;
   preprocessConfig: PreprocessConfig;
+  /* The split config of a prediction with this model whose request has none. Removed with null. */
+  splitConfig?: SplitConfig | null;
   /* Set on a published version */
   publishedBy?: string | null;
   publishedTime?: Date | null;
@@ -117,7 +120,7 @@ export type ListModelsOptions = RequestConfig &
   };
 export type GetModelOptions = RequestConfig;
 export type CreateModelOptions = RequestConfig &
-  OptionsOmit<Model, 'modelId' | 'llmVersion'> &
+  OptionsOmit<Model, 'modelId' | 'llmVersion' | 'splitConfig'> &
   Pick<Model, 'fieldConfig'> & { llmVersion?: LlmVersion | null };
 export type UpdateModelOptions = RequestConfig &
   OptionsOmit<Model, 'modelId' | 'agentId' | 'llmVersion'> & { llmVersion?: LlmVersion | null };
