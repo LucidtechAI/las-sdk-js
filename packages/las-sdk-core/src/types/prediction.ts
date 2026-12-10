@@ -28,7 +28,8 @@ export type SplitConfig = {
   keepClasses?: string[];
   llmVersion?: LlmVersion | DeprecatedLlmVersion;
   maxPages?: number;
-  /* Only the first, in page order, of the subdocuments that are exported */
+  /* Only the first, in page order, of the subdocuments that are exported. In mode filter, the kept class's pages of the
+     first maxSubdocuments logical documents: those of later documents are among the others. */
   maxSubdocuments?: number;
   minConfidence?: number;
   mode?: SplitMode;
